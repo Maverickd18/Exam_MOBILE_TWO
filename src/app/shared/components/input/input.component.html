@@ -1,0 +1,13 @@
+<ion-item lines="none">
+  <ion-label position="floating">{{ label }}</ion-label>
+  <ion-input
+    [type]="type"
+    [clearInput]="clear"
+    [formControl]="control"
+    [disabled]="disabled">
+    <ion-input-password-toggle
+      *ngIf="type === 'password'"
+      slot="end">
+    </ion-input-password-toggle>
+  </ion-input>
+</ion-item>

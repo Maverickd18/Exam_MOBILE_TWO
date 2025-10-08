@@ -1,0 +1,56 @@
+.app-button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+
+  &.gradient {
+    background: linear-gradient(45deg, #ff3e3e, #ff7f50);
+    color: white;
+  }
+
+  &.outline {
+    border: 2px solid #ff3e3e;
+    background: transparent;
+    color: #ff3e3e;
+  }
+
+  &.text {
+    background: transparent;
+    color: #ff3e3e;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Spinner animado */
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.wait-text {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

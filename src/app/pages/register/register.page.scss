@@ -1,0 +1,197 @@
+/* Fondo general */
+.register-content {
+  --background: linear-gradient(180deg, #fe3c72 0%, #ff7854 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100%;
+  color: #fff;
+}
+
+/* Logo */
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 40px;
+  margin-bottom: 25px;
+}
+
+.tinder-logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  border-radius: 50%;
+  box-shadow: 0 0 20px rgba(255, 64, 129, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(255, 64, 129, 0.9);
+  }
+}
+
+
+/* Tarjetas de cada paso */
+.register-card {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 25px;
+  width: 90%;
+  max-width: 380px;
+  text-align: center;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+
+  h2 {
+    margin-bottom: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+}
+
+/* Inputs personalizados */
+app-input, ion-input {
+  width: 100%;
+  margin-bottom: 15px;
+  --background: rgba(255, 255, 255, 0.2);
+  --color: #fff;
+  --placeholder-color: rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+}
+
+/* Botones generales */
+app-button {
+  display: block;
+  margin: 12px auto;
+  width: 100%;
+}
+
+/* Botón tipo outline */
+app-button[variant="outline"] {
+  border: 2px solid #fff;
+  color: #fff;
+  background: transparent;
+  transition: all 0.3s ease;
+
+  &:hover,
+  &.active {
+    background: #fff;
+    color: #fe3c72;
+  }
+}
+
+/* Botón tipo gradient */
+app-button[variant="gradient"] {
+  background: linear-gradient(90deg, #fe3c72 0%, #ff7854 100%);
+  border: none;
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.03);
+  }
+}
+
+/* Género seleccionado */
+app-button[variant="outline"].selected {
+  background: #fff;
+  color: #fe3c72;
+  border-color: #fff;
+}
+
+/* Checkbox género */
+.show-gender {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+  color: #fff;
+  font-size: 15px;
+
+  ion-checkbox {
+    --size: 24px;
+    --border-color: #ff5a60;
+    --background: transparent;
+    --background-checked: #ff5a60;
+    --checkmark-color: #fff;
+    --border-radius: 6px;
+    transition: transform 0.2s ease;
+  }
+
+  ion-checkbox:checked {
+    transform: scale(1.1);
+  }
+
+  label {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #ff7b88;
+    }
+  }
+}
+
+/* Chips de pasiones */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+
+  ion-chip {
+    --background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    padding: 5px 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &.active {
+      background: #fff;
+      color: #fe3c72;
+      font-weight: bold;
+    }
+  }
+}
+
+/* Subida de foto */
+.file-input {
+  display: block;
+  margin: 15px auto;
+  color: #fff;
+}
+
+.photos-preview {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  .photo-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* Mensaje de error */
+.error {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10px 15px;
+  border-radius: 8px;
+  color: #fff;
+  text-align: center;
+  font-weight: 500;
+}

@@ -1,0 +1,42 @@
+ion-item {
+  --background: rgba(255, 255, 255, 0.15);
+  --border-radius: 12px;
+  --padding-start: 12px;
+  --inner-padding-end: 8px;
+  --min-height: 50px;
+  margin-bottom: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+
+  ion-label {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+  }
+
+  ion-input {
+    --color: #fff;
+    --placeholder-color: rgba(255, 255, 255, 0.6);
+    font-size: 15px;
+    margin-top: 4px;
+  }
+
+  &:focus-within {
+    border-color: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+    transform: scale(1.01);
+  }
+}
+
+/* Toggle de contraseña */
+ion-input-password-toggle {
+  color: #fff;
+}
+
+/* Adaptación móvil */
+@media (max-width: 480px) {
+  ion-item {
+    --min-height: 45px;
+  }
+}

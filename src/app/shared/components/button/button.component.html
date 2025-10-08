@@ -1,0 +1,17 @@
+<button
+  [type]="type"
+  class="app-button"
+  [ngClass]="variant"
+  [disabled]="disabled || loading"
+  (click)="handleClick()">
+
+  <ng-container *ngIf="loading; else labelTpl">
+    <div class="spinner"></div>
+    <span class="wait-text">{{ waittext || 'Please wait...' }}</span>
+  </ng-container>
+
+  <ng-template #labelTpl>
+    {{ label }}
+  </ng-template>
+
+</button>
