@@ -14,8 +14,14 @@
     <app-input label="Email" type="email" [(ngModel)]="email"></app-input>
     <app-input label="Password" type="password" [(ngModel)]="password"></app-input>
     <app-input label="Confirm Password" type="password" [(ngModel)]="confirmPassword"></app-input>
-    <app-input label="Country" type="country" [(ngModel)]="country"></app-input>
-
+   <ion-item>
+  <ion-label>País</ion-label>
+  <ion-select [(ngModel)]="country" placeholder="CHOOSE YOUR COUNTRY">
+    <ion-select-option *ngFor="let c of countries" [value]="c">
+      {{ c }}
+    </ion-select-option>
+  </ion-select>
+</ion-item>
     <app-button label="Continue" type="button" (click)="nextStep()"></app-button>
   </div>
 

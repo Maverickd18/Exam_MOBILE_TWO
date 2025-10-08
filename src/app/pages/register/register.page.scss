@@ -195,3 +195,32 @@ app-button[variant="outline"].selected {
   text-align: center;
   font-weight: 500;
 }
+ion-item {
+  --background: rgba(255, 255, 255, 0.1);
+  --border-radius: 10px;
+  margin-bottom: 15px;
+  color: #fff;
+
+  ion-label {
+    color: #fff;
+  }
+
+  ion-select {
+    color: #fff;
+    --placeholder-color: #ddd;
+  }
+}
+
+ion-select::part(icon) {
+  color: #ff4458;
+}
+
+ion-select-option {
+  background: #2b2b2b;
+  color: white;
+}
+
+ion-select-option.ion-focused {
+  background: #ff4458;
+}
+

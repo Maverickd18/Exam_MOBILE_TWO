@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { AuthService } from 'src/app/services/auth';
+import { CountriesService } from 'src/app/services/countries';
 import { Database } from 'src/app/services/database';
 
 @Component({
@@ -12,6 +13,7 @@ import { Database } from 'src/app/services/database';
 })
 export class RegisterPage {
   step = 1;
+  countries:any[] = [];
 
   // Datos personales
   name = '';
@@ -32,8 +34,20 @@ export class RegisterPage {
     private authService: AuthService,
     private database: Database,
     private alertCtrl: AlertController,
-    private router: Router
+    private router: Router,
+    private countriesService: CountriesService
   ) {}
+  ngOnInit() {
+    this.loadCountries();
+  }
+  loadCountries() {
+    this.countriesService.getCountries().subscribe({
+      next: (res) => {
+        this.countries = res.data.map((c: any) => c.name);
+      },
+      error: (err) => console.error('Error uploading countries:', err)
+    });
+  }
 
   // Control de pasos
   nextStep() {
