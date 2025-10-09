@@ -49,10 +49,30 @@ export class RegisterPage {
     });
   }
 
-  // Control de pasos
-  nextStep() {
-    this.step++;
+  canContinue(): boolean {
+  switch (this.step) {
+    case 1:
+      return !!(this.name && this.lastName && this.email && this.password && this.confirmPassword && this.country);
+    case 2:
+      return !!this.gender;
+    case 3:
+      return !!this.birthdate;
+    case 4:
+      return this.passions.length > 0;
+    case 5:
+      return this.photos.length > 0;
+    default:
+      return false;
   }
+}
+
+nextStep() {
+  if (this.canContinue()) {
+    this.step++;
+  } else {
+    this.showAlert('Error', 'Please complete the required fields before continuing.');
+  }
+}
 
   prevStep() {
     this.step--;
@@ -123,10 +143,9 @@ export class RegisterPage {
       this.showAlert('Error', error.message || 'No se pudo crear el usuario.');
     }
   }
-
-  // -------------------------------
+    
+  
   // Redirección y alertas
-  // -------------------------------
   goToLogin() {
     this.router.navigate(['/login']);
   }

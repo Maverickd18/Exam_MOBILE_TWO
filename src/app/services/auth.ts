@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from '@angular/fire/auth';
+import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, User } from '@angular/fire/auth';
 
 @Injectable({
   providedIn: 'root'
@@ -17,5 +17,10 @@ export class AuthService {
 
   async logout() {
     return await signOut(this.auth);
+  }
+
+  //  Nuevo método
+  getCurrentUser(): User | null {
+    return this.auth.currentUser;
   }
 }
