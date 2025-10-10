@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar color="danger">
+    <ion-title>Discover</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToMatches()">
+        <ion-icon name="chatbubbles"></ion-icon>
+      </ion-button>
+      <ion-button (click)="goToProfile()">
+        <ion-icon name="person"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="swipe-content">
+  <div class="cards-container">
+    <!-- No hay más usuarios -->
+    <div *ngIf="users.length === 0" class="no-users">
+      <ion-icon name="search" size="large"></ion-icon>
+      <h2>No more profiles</h2>
+      <p>Come back later for more matches!</p>
+    </div>
+
+    <!-- Tarjetas de usuarios -->
+    <div *ngFor="let user of users; let i = index" 
+         class="card"
+         [style.z-index]="users.length - i"
+         [style.transform]="i === 0 ? cardTransform : ''"
+         (touchstart)="onTouchStart($event)"
+         (touchmove)="onTouchMove($event)"
+         (touchend)="onTouchEnd()">
+      
+      <div class="card-image">
+        <img [src]="user.photoURL || 'assets/icon/tinder.jpg'" 
+             [alt]="user.name">
+        
+        <!-- Overlay de información -->
+        <div class="card-info">
+          <h2>{{ user.name }}, {{ calculateAge(user.birthdate) }}</h2>
+          <p *ngIf="user.country">
+            <ion-icon name="location"></ion-icon>
+            {{ user.country }}
+          </p>
+          <div class="passions">
+            <ion-chip *ngFor="let passion of user.passions" color="light">
+              {{ passion }}
+            </ion-chip>
+          </div>
+        </div>
+
+        <!-- Indicadores de swipe -->
+        <div class="swipe-indicator like" [class.show]="swipeDirection === 'right'">
+          <ion-icon name="heart"></ion-icon>
+          LIKE
+        </div>
+        <div class="swipe-indicator nope" [class.show]="swipeDirection === 'left'">
+          <ion-icon name="close"></ion-icon>
+          NOPE
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botones de acción -->
+  <div class="action-buttons" *ngIf="users.length > 0">
+    <ion-button class="action-btn nope-btn" (click)="swipeLeft()">
+      <ion-icon name="close" size="large"></ion-icon>
+    </ion-button>
+    
+    <ion-button class="action-btn super-like-btn" (click)="superLike()">
+      <ion-icon name="star" size="large"></ion-icon>
+    </ion-button>
+    
+    <ion-button class="action-btn like-btn" (click)="swipeRight()">
+      <ion-icon name="heart" size="large"></ion-icon>
+    </ion-button>
+  </div>
+</ion-content>

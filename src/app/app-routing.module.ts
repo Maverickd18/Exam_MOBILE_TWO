@@ -7,7 +7,6 @@ const routes: Routes = [
     path: 'login',
     loadChildren: () => import('./pages/login/login.module').then( m => m.LoginPageModule)
   },
-
   {
     path: '',
     redirectTo: 'login',
@@ -27,8 +26,21 @@ const routes: Routes = [
     loadChildren: () => import('./pages/update-profile/update-profile.module').then( m => m.UpdateProfilePageModule),
     canActivate: [AuthGuard]
   },
- 
-
+  {
+    path: 'swipe',
+    loadChildren: () => import('./pages/swipe/swipe.module').then( m => m.SwipePageModule),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'matches',
+    loadChildren: () => import('./pages/matches/matches.module').then( m => m.MatchesPageModule),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'chat/:userId',
+    loadChildren: () => import('./pages/chat/chat.module').then( m => m.ChatPageModule),
+    canActivate: [AuthGuard]
+  }
 ];
 
 @NgModule({

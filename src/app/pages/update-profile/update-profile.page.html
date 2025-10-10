@@ -1,60 +1,197 @@
-<ion-content class="register-content ion-padding">
+<ion-header>
+  <ion-toolbar color="danger">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/swipe"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Edit Profile</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
 
-  <div class="logo-container">
-    <img src="assets/icon/tinder.jpg" alt="Tinder Logo" class="tinder-logo" />
+<ion-content class="profile-content">
+  <!-- Spinner de carga -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner color="light"></ion-spinner>
+    <p>Loading your profile...</p>
   </div>
 
-  <div class="register-card">
-    <h2>Actualizar Perfil</h2>
-
-    <!-- Imagen de perfil -->
+  <!-- Contenido del perfil -->
+  <div *ngIf="!loading" class="profile-container">
+    
+    <!-- Foto de perfil -->
     <div class="photo-section">
-      <ion-button expand="block" color="primary" (click)="pickImage()">
-        Cambiar Foto
-      </ion-button>
-
-      <div *ngIf="selectedImage" class="preview">
-        <img [src]="selectedImage" alt="Imagen seleccionada"
-             style="width: 120px; height: 120px; border-radius: 50%; margin-top: 10px;">
+      <div class="photo-wrapper" (click)="pickImage()">
+        <img [src]="selectedImage || 'assets/icon/tinder.jpg'" 
+             alt="Profile photo"
+             class="profile-photo">
+        <div class="photo-overlay">
+          <ion-icon name="camera"></ion-icon>
+          <span>Change Photo</span>
+        </div>
       </div>
     </div>
 
-    <app-input label="First name" type="text" [(ngModel)]="name"></app-input>
-  <app-input label="Last name" type="text" [(ngModel)]="lastName"></app-input>
-  <app-input label="Email" type="email" [(ngModel)]="email" [disabled]="true"></app-input>
+    <!-- Formulario de perfil -->
+    <div class="profile-card">
+      
+      <!-- Información básica -->
+      <div class="section">
+        <h3 class="section-title">
+          <ion-icon name="person"></ion-icon>
+          Basic Information
+        </h3>
+        
+        <app-input 
+          label="First name" 
+          type="text" 
+          [(ngModel)]="name">
+        </app-input>
+        
+        <app-input 
+          label="Last name" 
+          type="text" 
+          [(ngModel)]="lastName">
+        </app-input>
+        
+        <app-input 
+          label="Email" 
+          type="email" 
+          [(ngModel)]="email" 
+          [disabled]="true">
+        </app-input>
+      </div>
 
+      <!-- País -->
+      <div class="section">
+        <h3 class="section-title">
+          <ion-icon name="location"></ion-icon>
+          Location
+        </h3>
+        
+        <ion-item lines="none" class="custom-select">
+          <ion-label>Country</ion-label>
+          <ion-select 
+            [(ngModel)]="country" 
+            placeholder="Select your country"
+            interface="action-sheet">
+            <ion-select-option *ngFor="let c of countries" [value]="c">
+              {{ c }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
 
-    <ion-item>
-      <ion-label>Country</ion-label>
-      <ion-select [(ngModel)]="country" placeholder="Select your country">
-        <ion-select-option *ngFor="let c of countries" [value]="c">{{ c }}</ion-select-option>
-      </ion-select>
-    </ion-item>
+      <!-- Género -->
+      <div class="section">
+        <h3 class="section-title">
+          <ion-icon name="male-female"></ion-icon>
+          Gender
+        </h3>
+        
+        <div class="gender-buttons">
+          <ion-button 
+            [fill]="gender === 'woman' ? 'solid' : 'outline'"
+            [color]="gender === 'woman' ? 'danger' : 'medium'"
+            (click)="selectGender('woman')"
+            expand="block">
+            <ion-icon name="female" slot="start"></ion-icon>
+            Woman
+          </ion-button>
+          
+          <ion-button 
+            [fill]="gender === 'man' ? 'solid' : 'outline'"
+            [color]="gender === 'man' ? 'danger' : 'medium'"
+            (click)="selectGender('man')"
+            expand="block">
+            <ion-icon name="male" slot="start"></ion-icon>
+            Man
+          </ion-button>
+        </div>
 
-    <h3>I am a</h3>
-    <app-button label="WOMAN" variant="outline" (click)="gender='woman'" [ngClass]="{'selected': gender === 'woman'}"></app-button>
-    <app-button label="MAN" variant="outline" (click)="gender='man'" [ngClass]="{'selected': gender === 'man'}"></app-button>
+        <div class="show-gender">
+          <ion-checkbox 
+            [(ngModel)]="showgender" 
+            color="danger"
+            mode="ios">
+          </ion-checkbox>
+          <label (click)="showgender = !showgender">
+            Show my gender on my profile
+          </label>
+        </div>
+      </div>
 
-    <div class="show-gender">
-      <ion-checkbox [(ngModel)]="showgender" color="light" mode="ios"></ion-checkbox>
-      <label (click)="showgender = !showgender">Show my gender on my profile</label>
+      <!-- Fecha de nacimiento -->
+      <div class="section">
+        <h3 class="section-title">
+          <ion-icon name="calendar"></ion-icon>
+          Birthday
+        </h3>
+        
+        <ion-item lines="none" class="date-item">
+          <ion-label>Birthdate</ion-label>
+          <ion-datetime-button datetime="birthdate"></ion-datetime-button>
+        </ion-item>
+
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime 
+              id="birthdate"
+              [(ngModel)]="birthdate"
+              presentation="date"
+              [max]="maxDate"
+              [min]="minDate">
+            </ion-datetime>
+          </ng-template>
+        </ion-modal>
+
+        <p class="age-display" *ngIf="birthdate">
+          You are {{ calculateAge(birthdate) }} years old
+        </p>
+      </div>
+
+      <!-- Pasiones -->
+      <div class="section">
+        <h3 class="section-title">
+          <ion-icon name="heart"></ion-icon>
+          Passions
+        </h3>
+        <p class="section-description">Select at least 3 passions</p>
+        
+        <div class="passions-grid">
+          <ion-chip 
+            *ngFor="let p of availablePassions"
+            (click)="togglePassion(p)"
+            [class.active]="passions.includes(p)"
+            [color]="passions.includes(p) ? 'danger' : 'medium'">
+            {{ p }}
+          </ion-chip>
+        </div>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="action-section">
+        <ion-button 
+          expand="block" 
+          color="danger"
+          size="large"
+          (click)="updateProfile()"
+          [disabled]="!isFormValid()">
+          <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+          Save Changes
+        </ion-button>
+
+        <ion-button 
+          expand="block" 
+          fill="clear"
+          color="medium"
+          (click)="cancelEdit()">
+          Cancel
+        </ion-button>
+      </div>
     </div>
-
-    <h3>Birthdate</h3>
-    <ion-input type="date" [(ngModel)]="birthdate" class="date-input"></ion-input>
-
-    <h3>Passions</h3>
-    <div class="tags">
-      <ion-chip *ngFor="let p of ['Music','Travel','Gym','Movies','Books']"
-                (click)="togglePassion(p)"
-                [class.active]="passions.includes(p)">
-        {{ p }}
-      </ion-chip>
-    </div>
-
-    <app-button label="Actualizar Perfil" type="button" (click)="updateProfile()"></app-button>
-    <app-button label="" variant="text" (click)="goToHome()">Back</app-button>
-
-    <div *ngIf="errorMsg" class="error">{{ errorMsg }}</div>
   </div>
 </ion-content>

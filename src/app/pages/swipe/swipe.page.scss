@@ -1,0 +1,306 @@
+ion-header {
+  ion-toolbar {
+    --background: linear-gradient(90deg, #fd297b 0%, #ff655b 100%);
+    --color: white;
+
+    ion-title {
+      font-weight: bold;
+      font-size: 22px;
+    }
+
+    ion-button {
+      --color: white;
+      font-size: 24px;
+    }
+  }
+}
+
+.swipe-content {
+  --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.cards-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 220px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 10px;
+}
+
+.no-users {
+  text-align: center;
+  color: white;
+  
+  ion-icon {
+    font-size: 100px;
+    margin-bottom: 20px;
+    opacity: 0.6;
+  }
+  
+  h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 16px;
+    opacity: 0.8;
+  }
+}
+
+.card {
+  position: absolute;
+  width: 92%;
+  max-width: 420px;
+  height: 75vh;
+  max-height: 650px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  transition: transform 0.1s ease-out;
+  cursor: grab;
+  user-select: none;
+  
+  &:active {
+    cursor: grabbing;
+  }
+
+  // Efecto de profundidad para las cartas de atrás
+  &:nth-child(2) {
+    transform: scale(0.95) translateY(10px);
+    opacity: 0.9;
+  }
+
+  &:nth-child(3) {
+    transform: scale(0.9) translateY(20px);
+    opacity: 0.8;
+  }
+}
+
+.card-image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  // Overlay gradient en la parte inferior
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: linear-gradient(to top, 
+      rgba(0, 0, 0, 0.85) 0%, 
+      rgba(0, 0, 0, 0.5) 50%,
+      transparent 100%);
+    pointer-events: none;
+  }
+}
+
+.card-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 25px 20px 20px;
+  color: white;
+  z-index: 1;
+  
+  h2 {
+    margin: 0 0 8px 0;
+    font-size: 32px;
+    font-weight: 700;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    letter-spacing: -0.5px;
+  }
+  
+  p {
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+.passions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  
+  ion-chip {
+    --background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.swipe-indicator {
+  position: absolute;
+  top: 60px;
+  padding: 12px 24px;
+  border: 4px solid;
+  border-radius: 12px;
+  font-size: 36px;
+  font-weight: 900;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  
+  &.like {
+    left: 40px;
+    color: #21d07a;
+    border-color: #21d07a;
+    transform: rotate(-20deg);
+  }
+  
+  &.nope {
+    right: 40px;
+    color: #fd297b;
+    border-color: #fd297b;
+    transform: rotate(20deg);
+  }
+  
+  &.show {
+    opacity: 1;
+  }
+  
+  ion-icon {
+    font-size: 48px;
+  }
+}
+
+.action-buttons {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  z-index: 1000;
+}
+
+.action-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  margin: 0;
+  transition: all 0.3s ease;
+  
+  ion-icon {
+    font-size: 28px;
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
+  
+  &.nope-btn {
+    --background: white;
+    --background-activated: #f8f8f8;
+    --color: #fd297b;
+    
+    ion-icon {
+      font-size: 32px;
+    }
+  }
+  
+  &.super-like-btn {
+    --background: white;
+    --background-activated: #f8f8f8;
+    --color: #30bced;
+    width: 56px;
+    height: 56px;
+    
+    ion-icon {
+      font-size: 24px;
+    }
+  }
+  
+  &.like-btn {
+    --background: white;
+    --background-activated: #f8f8f8;
+    --color: #21d07a;
+    
+    ion-icon {
+      font-size: 32px;
+    }
+  }
+}
+
+// Animación de entrada para las cartas
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.card {
+  animation: cardEntrance 0.4s ease-out;
+}
+
+// Responsive
+@media (max-width: 375px) {
+  .card {
+    width: 95%;
+    height: 70vh;
+  }
+
+  .card-info h2 {
+    font-size: 28px;
+  }
+
+  .action-btn {
+    width: 56px;
+    height: 56px;
+
+    &.super-like-btn {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .swipe-indicator {
+    font-size: 28px;
+    padding: 10px 20px;
+
+    ion-icon {
+      font-size: 36px;
+    }
+  }
+}

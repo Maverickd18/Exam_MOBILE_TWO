@@ -37,9 +37,11 @@ export class RegisterPage {
     private router: Router,
     private countriesService: CountriesService
   ) {}
+  
   ngOnInit() {
     this.loadCountries();
   }
+  
   loadCountries() {
     this.countriesService.getCountries().subscribe({
       next: (res) => {
@@ -50,37 +52,34 @@ export class RegisterPage {
   }
 
   canContinue(): boolean {
-  switch (this.step) {
-    case 1:
-      return !!(this.name && this.lastName && this.email && this.password && this.confirmPassword && this.country);
-    case 2:
-      return !!this.gender;
-    case 3:
-      return !!this.birthdate;
-    case 4:
-      return this.passions.length > 0;
-    case 5:
-      return this.photos.length > 0;
-    default:
-      return false;
+    switch (this.step) {
+      case 1:
+        return !!(this.name && this.lastName && this.email && this.password && this.confirmPassword && this.country);
+      case 2:
+        return !!this.gender;
+      case 3:
+        return !!this.birthdate;
+      case 4:
+        return this.passions.length > 0;
+      case 5:
+        return this.photos.length > 0;
+      default:
+        return false;
+    }
   }
-}
 
-nextStep() {
-  if (this.canContinue()) {
-    this.step++;
-  } else {
-    this.showAlert('Error', 'Please complete the required fields before continuing.');
+  nextStep() {
+    if (this.canContinue()) {
+      this.step++;
+    } else {
+      this.showAlert('Error', 'Please complete the required fields before continuing.');
+    }
   }
-}
 
   prevStep() {
     this.step--;
   }
 
-  // -------------------------------
-  // Selección de pasiones
-  // -------------------------------
   togglePassion(passion: string) {
     if (this.passions.includes(passion)) {
       this.passions = this.passions.filter(p => p !== passion);
@@ -88,13 +87,11 @@ nextStep() {
       this.passions.push(passion);
     }
   }
+  
   selectGender(value: string) {
-  this.gender = value;
-}
+    this.gender = value;
+  }
 
-  // -------------------------------
-  // Subida de fotos
-  // -------------------------------
   onFileSelected(event: any) {
     const file: File = event.target.files[0];
     if (file) {
@@ -106,17 +103,14 @@ nextStep() {
     }
   }
 
-  // -------------------------------
-  // Registro final
-  // -------------------------------
   async finishRegister() {
     if (this.password !== this.confirmPassword) {
-      this.showAlert('Error', 'Las contraseñas no coinciden.');
+      this.showAlert('Error', 'Passwords do not match.');
       return;
     }
 
     if (!this.email || !this.password || !this.name || !this.lastName) {
-      this.showAlert('Error', 'Completa todos los campos obligatorios.');
+      this.showAlert('Error', 'Complete all required fields.');
       return;
     }
 
@@ -130,22 +124,25 @@ nextStep() {
         email: this.email,
         country: this.country,
         gender: this.gender,
+        showgender: this.showgender,
         birthdate: this.birthdate,
         passions: this.passions,
         photos: this.photos,
+        photoURL: this.photos[0] || '',
+        liked: [],          // IDs de usuarios que le dieron like
+        disliked: [],       // IDs de usuarios que le dieron dislike
+        matches: [],        // IDs de usuarios con los que hizo match
         createdAt: new Date().toISOString()
       };
 
       await this.database.addDocument(userData, 'users');
-      this.showAlert('Éxito', 'Usuario registrado correctamente.');
+      this.showAlert('Success', 'User registered successfully.');
       this.router.navigate(['/login']);
     } catch (error: any) {
-      this.showAlert('Error', error.message || 'No se pudo crear el usuario.');
+      this.showAlert('Error', error.message || 'Could not create user.');
     }
   }
     
-  
-  // Redirección y alertas
   goToLogin() {
     this.router.navigate(['/login']);
   }
@@ -158,5 +155,4 @@ nextStep() {
     });
     await alert.present();
   }
-  
 }

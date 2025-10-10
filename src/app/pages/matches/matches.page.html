@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar color="danger">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/swipe"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Matches</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="matches-content">
+  <div class="matches-container">
+    <!-- Sin matches -->
+    <div *ngIf="matches.length === 0" class="no-matches">
+      <ion-icon name="heart-dislike" size="large"></ion-icon>
+      <h2>No matches yet</h2>
+      <p>Keep swiping to find your match!</p>
+      <ion-button (click)="goToSwipe()" color="danger">
+        Start Swiping
+      </ion-button>
+    </div>
+
+    <!-- Lista de matches -->
+    <ion-list *ngIf="matches.length > 0">
+      <ion-item *ngFor="let match of matches" 
+                button 
+                (click)="openChat(match)"
+                detail>
+        <ion-avatar slot="start">
+          <img [src]="match.photoURL || 'assets/icon/tinder.jpg'" 
+               [alt]="match.name">
+        </ion-avatar>
+        
+        <ion-label>
+          <h2>{{ match.name }} {{ match.lastName }}</h2>
+          <p *ngIf="match.lastMessage">{{ match.lastMessage }}</p>
+          <p *ngIf="!match.lastMessage" class="no-message">Say hi! 👋</p>
+        </ion-label>
+
+        <ion-note slot="end" *ngIf="match.lastMessageTime">
+          {{ formatTime(match.lastMessageTime) }}
+        </ion-note>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>
