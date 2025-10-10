@@ -19,6 +19,7 @@ export class InputComponent implements OnInit, ControlValueAccessor {
   @Input() type: 'email' | 'password' | 'name' | 'lastname' | 'country' | 'confirm' | 'text' = 'text';
   @Input() clear: boolean = false;
   @Input() disabled: boolean = false;
+   @Input() readonly: boolean = false;
 
   control = new FormControl('');
 

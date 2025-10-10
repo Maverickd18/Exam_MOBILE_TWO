@@ -7,13 +7,16 @@ import { IonicModule } from '@ionic/angular';
 import { UpdateProfilePageRoutingModule } from './update-profile-routing.module';
 
 import { UpdateProfilePage } from './update-profile.page';
+import { share } from 'rxjs';
+import { SharedModule } from 'src/app/shared/shared-module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    UpdateProfilePageRoutingModule
+    UpdateProfilePageRoutingModule,
+    SharedModule
   ],
   declarations: [UpdateProfilePage]
 })
