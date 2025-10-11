@@ -115,6 +115,31 @@
   margin: -10px 0 15px 0;
 }
 
+// Inputs personalizados
+.input-item {
+  --background: rgba(102, 126, 234, 0.1);
+  --border-radius: 12px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  border: 2px solid rgba(102, 126, 234, 0.2);
+  border-radius: 12px;
+  margin-bottom: 15px;
+  min-height: 60px;
+
+  ion-label {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  ion-input {
+    color: #333;
+    font-weight: 500;
+    --padding-top: 10px;
+    --padding-bottom: 10px;
+  }
+}
+
 // Select personalizado
 .custom-select {
   --background: rgba(102, 126, 234, 0.1);
@@ -123,6 +148,7 @@
   border: 2px solid rgba(102, 126, 234, 0.2);
   border-radius: 12px;
   margin-bottom: 15px;
+  min-height: 60px;
 
   ion-label {
     color: #333;
@@ -177,12 +203,21 @@
   --background: rgba(102, 126, 234, 0.1);
   --border-radius: 12px;
   --padding-start: 16px;
+  --padding-end: 16px;
   border: 2px solid rgba(102, 126, 234, 0.2);
   border-radius: 12px;
+  min-height: 60px;
+  cursor: pointer;
 
   ion-label {
     color: #333;
     font-weight: 600;
+  }
+
+  ion-text {
+    color: #666;
+    font-weight: 500;
+    font-size: 15px;
   }
 }
 

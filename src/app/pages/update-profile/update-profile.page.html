@@ -45,24 +45,32 @@
           Basic Information
         </h3>
         
-        <app-input 
-          label="First name" 
-          type="text" 
-          [(ngModel)]="name">
-        </app-input>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">First name</ion-label>
+          <ion-input 
+            type="text" 
+            [(ngModel)]="name"
+            placeholder="Enter your first name">
+          </ion-input>
+        </ion-item>
         
-        <app-input 
-          label="Last name" 
-          type="text" 
-          [(ngModel)]="lastName">
-        </app-input>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">Last name</ion-label>
+          <ion-input 
+            type="text" 
+            [(ngModel)]="lastName"
+            placeholder="Enter your last name">
+          </ion-input>
+        </ion-item>
         
-        <app-input 
-          label="Email" 
-          type="email" 
-          [(ngModel)]="email" 
-          [disabled]="true">
-        </app-input>
+        <ion-item lines="none" class="input-item">
+          <ion-label position="floating">Email</ion-label>
+          <ion-input 
+            type="email" 
+            [(ngModel)]="email" 
+            [disabled]="true">
+          </ion-input>
+        </ion-item>
       </div>
 
       <!-- País -->
@@ -131,20 +139,33 @@
           Birthday
         </h3>
         
-        <ion-item lines="none" class="date-item">
+        <ion-item lines="none" class="date-item" button="true" id="open-date-modal">
           <ion-label>Birthdate</ion-label>
-          <ion-datetime-button datetime="birthdate"></ion-datetime-button>
+          <ion-text slot="end" *ngIf="birthdate">
+            {{ formatDate(birthdate) }}
+          </ion-text>
+          <ion-text slot="end" *ngIf="!birthdate" color="medium">
+            Select date
+          </ion-text>
         </ion-item>
 
-        <ion-modal [keepContentsMounted]="true">
+        <ion-modal trigger="open-date-modal" #dateModal>
           <ng-template>
-            <ion-datetime 
-              id="birthdate"
-              [(ngModel)]="birthdate"
-              presentation="date"
-              [max]="maxDate"
-              [min]="minDate">
-            </ion-datetime>
+            <ion-content>
+              <ion-toolbar>
+                <ion-title>Select Birthday</ion-title>
+                <ion-buttons slot="end">
+                  <ion-button (click)="dateModal.dismiss()">Done</ion-button>
+                </ion-buttons>
+              </ion-toolbar>
+              <ion-datetime
+                [(ngModel)]="birthdate"
+                presentation="date"
+                [max]="maxDate"
+                [min]="minDate"
+                (ionChange)="onDateChange($event)">
+              </ion-datetime>
+            </ion-content>
           </ng-template>
         </ion-modal>
 
@@ -159,7 +180,7 @@
           <ion-icon name="heart"></ion-icon>
           Passions
         </h3>
-        <p class="section-description">Select at least 3 passions</p>
+        <p class="section-description">Select at least 3 passions ({{ passions.length }} selected)</p>
         
         <div class="passions-grid">
           <ion-chip 
@@ -174,6 +195,19 @@
 
       <!-- Botones de acción -->
       <div class="action-section">
+        <!-- Debug info -->
+        <div *ngIf="!isFormValid()" style="background: #ffe0e0; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: #d32f2f;">
+          <strong>⚠️ Please complete:</strong>
+          <ul style="margin: 5px 0 0 20px; padding: 0;">
+            <li *ngIf="!name.trim()">First name</li>
+            <li *ngIf="!lastName.trim()">Last name</li>
+            <li *ngIf="!country">Country</li>
+            <li *ngIf="!gender">Gender</li>
+            <li *ngIf="!birthdate">Birthday</li>
+            <li *ngIf="passions.length < 3">At least 3 passions ({{ passions.length }}/3)</li>
+          </ul>
+        </div>
+
         <ion-button 
           expand="block" 
           color="danger"

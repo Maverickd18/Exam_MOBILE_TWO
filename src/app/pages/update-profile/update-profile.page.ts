@@ -18,6 +18,7 @@ export class UpdateProfilePage implements OnInit {
   userId: string = '';
   selectedImage: string | null = null;
   originalImage: string | null = null;
+  imageFile: File | null = null;
   
   // Campos del formulario
   name: string = '';
@@ -80,22 +81,53 @@ export class UpdateProfilePage implements OnInit {
   async loadUserData() {
     try {
       this.loading = true;
+      console.log('🔍 Loading user data for:', this.userId);
+      
       const userRef = doc(this.firestore, 'users', this.userId);
+      console.log('📄 Firestore reference created');
+      
       const snap = await getDoc(userRef);
+      console.log('📥 Document snapshot received, exists:', snap.exists());
 
       if (snap.exists()) {
         const data: any = snap.data();
+        console.log('📦 Raw data from Firestore:', data);
+        
+        // Asignar valores con validación
         this.name = data.name || '';
         this.lastName = data.lastName || '';
         this.country = data.country || '';
         this.gender = data.gender || '';
-        this.showgender = data.showgender || false;
-        this.birthdate = data.birthdate || '';
-        this.passions = data.passions || [];
-        this.selectedImage = data.photoURL || (data.photos && data.photos[0]) || null;
+        this.showgender = data.showgender === true;
+        
+        // FIX: Manejar correctamente la fecha de nacimiento
+        if (data.birthdate) {
+          // Si es un timestamp de Firestore
+          if (data.birthdate.toDate) {
+            this.birthdate = data.birthdate.toDate().toISOString();
+          } else {
+            // Si es string ISO o formato fecha
+            this.birthdate = new Date(data.birthdate).toISOString();
+          }
+        } else {
+          this.birthdate = '';
+        }
+        
+        this.passions = Array.isArray(data.passions) ? data.passions : [];
+        
+        // FIX: Cargar la foto correctamente
+        this.selectedImage = data.photoURL || (data.photos && data.photos.length > 0 ? data.photos[0] : null);
         this.originalImage = this.selectedImage;
         
-        console.log('✅ User data loaded:', data);
+        console.log('✅ User data loaded successfully:', {
+          name: this.name,
+          lastName: this.lastName,
+          country: this.country,
+          gender: this.gender,
+          birthdate: this.birthdate,
+          passions: this.passions.length,
+          photoURL: this.selectedImage ? 'exists' : 'none'
+        });
       } else {
         // Si no existe el documento, crear uno básico
         console.log('⚠️ User document does not exist, creating...');
@@ -116,12 +148,18 @@ export class UpdateProfilePage implements OnInit {
           matches: [],
           createdAt: new Date().toISOString()
         });
+        console.log('✅ New user document created');
       }
     } catch (error: any) {
-      console.error('❌ Error loading user data:', error);
-      this.showAlert('Error', 'Could not load profile data');
+      console.error('❌ ERROR loading user data:', {
+        message: error.message,
+        code: error.code,
+        stack: error.stack
+      });
+      this.showAlert('Error', 'Could not load profile data: ' + error.message);
     } finally {
       this.loading = false;
+      console.log('🏁 Loading finished');
     }
   }
 
@@ -142,29 +180,44 @@ export class UpdateProfilePage implements OnInit {
     });
   }
 
+  // FIX: Mejorar el selector de imágenes para que funcione en web y móvil
   async pickImage() {
     try {
-      const image = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: true,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Prompt,
-        promptLabelHeader: 'Select Photo',
-        promptLabelPhoto: 'From Gallery',
-        promptLabelPicture: 'Take Photo'
-      });
-
-      if (image && image.dataUrl) {
-        this.selectedImage = image.dataUrl;
-        console.log('✅ Image selected');
-      }
+      console.log('📸 Opening image picker...');
+      
+      // Crear input file (funciona en web y móvil)
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      
+      input.onchange = async (e: any) => {
+        const file = e.target.files[0];
+        if (file) {
+          console.log('📷 File selected:', file.name, file.size);
+          this.imageFile = file;
+          
+          const reader = new FileReader();
+          reader.onload = (event: any) => {
+            this.selectedImage = event.target.result;
+            console.log('✅ Image loaded successfully');
+          };
+          reader.onerror = (error) => {
+            console.error('❌ Error reading file:', error);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      
+      input.click();
     } catch (error) {
-      console.log('⚠️ User cancelled photo selection');
+      console.error('❌ Error picking image:', error);
+      this.showAlert('Error', 'Could not select image');
     }
   }
 
   selectGender(value: string) {
     this.gender = value;
+    console.log('Gender selected:', value);
   }
 
   togglePassion(passion: string) {
@@ -173,6 +226,7 @@ export class UpdateProfilePage implements OnInit {
     } else {
       this.passions.push(passion);
     }
+    console.log('Passions:', this.passions);
   }
 
   calculateAge(birthdate: string): number {
@@ -187,22 +241,63 @@ export class UpdateProfilePage implements OnInit {
     return age;
   }
 
+  formatDate(isoString: string): string {
+    if (!isoString) return 'Select date';
+    const date = new Date(isoString);
+    const options: Intl.DateTimeFormatOptions = { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    };
+    return date.toLocaleDateString('en-US', options);
+  }
+
+  onDateChange(event: any) {
+    console.log('📅 Date changed:', event.detail.value);
+    this.birthdate = event.detail.value;
+  }
+
   isFormValid(): boolean {
-    return !!(
-      this.name.trim() &&
-      this.lastName.trim() &&
-      this.country &&
-      this.gender &&
-      this.birthdate &&
-      this.passions.length >= 3
-    );
+    const checks = {
+      hasName: !!this.name && this.name.trim().length > 0,
+      hasLastName: !!this.lastName && this.lastName.trim().length > 0,
+      hasCountry: !!this.country,
+      hasGender: !!this.gender,
+      hasBirthdate: !!this.birthdate,
+      hasEnoughPassions: this.passions.length >= 3
+    };
+    
+    const isValid = checks.hasName && 
+                    checks.hasLastName && 
+                    checks.hasCountry && 
+                    checks.hasGender && 
+                    checks.hasBirthdate && 
+                    checks.hasEnoughPassions;
+    
+    console.log('📋 Form validation:', checks, 'Valid:', isValid);
+    
+    return isValid;
   }
 
   async updateProfile() {
+    console.log('🔄 Starting profile update...');
+    console.log('Current values:', {
+      name: this.name,
+      lastName: this.lastName,
+      country: this.country,
+      gender: this.gender,
+      birthdate: this.birthdate,
+      passions: this.passions,
+      userId: this.userId
+    });
+
     if (!this.isFormValid()) {
+      console.log('❌ Form is not valid');
       this.showAlert('Incomplete Form', 'Please fill all required fields and select at least 3 passions.');
       return;
     }
+
+    console.log('✅ Form is valid, proceeding...');
 
     const loading = await this.loadingCtrl.create({
       message: 'Updating profile...',
@@ -213,43 +308,67 @@ export class UpdateProfilePage implements OnInit {
     try {
       let photoURL = this.selectedImage;
 
-      // Si la imagen cambió y es base64, subirla
-      if (this.selectedImage && 
-          this.selectedImage !== this.originalImage && 
-          this.selectedImage.startsWith('data:')) {
-        photoURL = await this.uploadImage(this.selectedImage);
+      // Si la imagen cambió, subirla
+      if (this.selectedImage && this.selectedImage !== this.originalImage) {
+        console.log('📸 Image changed, uploading...');
+        
+        if (this.selectedImage.startsWith('data:')) {
+          console.log('Uploading base64 image...');
+          photoURL = await this.uploadImage(this.selectedImage);
+        } else if (this.imageFile) {
+          console.log('Uploading file image...');
+          photoURL = await this.uploadImageFile(this.imageFile);
+        }
+        
+        console.log('✅ Image uploaded:', photoURL);
+      } else {
+        console.log('ℹ️ Image not changed');
       }
 
       const userRef = doc(this.firestore, 'users', this.userId);
-      const updateData = {
+      
+      // Preparar datos para actualizar
+      const updateData: any = {
         name: this.name.trim(),
         lastName: this.lastName.trim(),
         country: this.country,
         gender: this.gender,
         showgender: this.showgender,
-        birthdate: this.birthdate,
+        birthdate: this.birthdate, // Ya está en formato ISO
         passions: this.passions,
         photoURL: photoURL || '',
         photos: photoURL ? [photoURL] : [],
         updatedAt: new Date().toISOString()
       };
 
+      console.log('📝 Data to update:', updateData);
+      console.log('🔥 Updating Firestore document at path: users/' + this.userId);
+      
+      // Intentar actualizar
       await updateDoc(userRef, updateData);
 
+      console.log('✅ Firestore updated successfully!');
       await loading.dismiss();
+      
       await this.showAlert('Success!', 'Your profile has been updated successfully.');
       
+      console.log('🔄 Navigating to swipe...');
       this.router.navigateByUrl('/swipe');
     } catch (error: any) {
       await loading.dismiss();
-      console.error('❌ Error updating profile:', error);
+      console.error('❌ ERROR DETAILS:', {
+        message: error.message,
+        code: error.code,
+        stack: error.stack,
+        fullError: error
+      });
       this.showAlert('Error', 'Could not update profile: ' + error.message);
     }
   }
 
   async uploadImage(base64Image: string): Promise<string> {
     try {
-      console.log('⬆️ Uploading image...');
+      console.log('⬆️ Uploading image from base64...');
       const blob = this.dataURLtoBlob(base64Image);
       const filename = `profiles/${this.userId}_${Date.now()}.jpg`;
       const storageRef = ref(this.storage, filename);
@@ -261,7 +380,24 @@ export class UpdateProfilePage implements OnInit {
       return downloadURL;
     } catch (error) {
       console.error('❌ Error uploading image:', error);
-      return base64Image;
+      throw error;
+    }
+  }
+
+  async uploadImageFile(file: File): Promise<string> {
+    try {
+      console.log('⬆️ Uploading image from file...');
+      const filename = `profiles/${this.userId}_${Date.now()}.jpg`;
+      const storageRef = ref(this.storage, filename);
+      
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      console.log('✅ Image uploaded:', downloadURL);
+      return downloadURL;
+    } catch (error) {
+      console.error('❌ Error uploading image file:', error);
+      throw error;
     }
   }
 
