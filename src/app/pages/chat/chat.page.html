@@ -1,13 +1,71 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>chat</ion-title>
+<ion-header>
+  <ion-toolbar color="danger">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/matches"></ion-back-button>
+    </ion-buttons>
+    
+    <ion-title *ngIf="otherUser">
+      <div class="chat-header">
+        <ion-avatar class="small-avatar">
+          <img [src]="otherUser.photoURL || 'assets/icon/tinder.jpg'" 
+               [alt]="otherUser.name">
+        </ion-avatar>
+        <span>{{ otherUser.name }} {{ otherUser.lastName }}</span>
+      </div>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">chat</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="chat-content">
+  <!-- Área de mensajes -->
+  <div class="messages-container">
+    <div *ngFor="let message of messages" 
+         class="message-wrapper"
+         [class.sent]="message.senderId === currentUserId"
+         [class.received]="message.senderId !== currentUserId">
+      
+      <div class="message-bubble">
+        <p class="message-text">{{ message.text }}</p>
+        <span class="message-time">
+          {{ formatTime(message.timestamp) }}
+          <ion-icon 
+            *ngIf="message.senderId === currentUserId"
+            [name]="message.read ? 'checkmark-done' : 'checkmark'"
+            [class.read]="message.read">
+          </ion-icon>
+        </span>
+      </div>
+    </div>
+
+    <!-- Mensaje cuando no hay conversación -->
+    <div *ngIf="messages.length === 0" class="no-messages">
+      <ion-icon name="chatbubbles-outline" size="large"></ion-icon>
+      <h3>Start a conversation!</h3>
+      <p>Send a message to {{ otherUser?.name }}</p>
+    </div>
+  </div>
 </ion-content>
+
+<ion-footer class="chat-footer">
+  <ion-toolbar>
+    <div class="message-input-container">
+      <ion-textarea
+        [(ngModel)]="newMessage"
+        placeholder="Type a message..."
+        rows="1"
+        autoGrow="true"
+        maxlength="500"
+        class="message-input"
+        (keypress.enter)="$event.preventDefault(); sendMessage()">
+      </ion-textarea>
+      
+      <ion-button 
+        fill="clear" 
+        class="send-button"
+        [disabled]="!newMessage.trim()"
+        (click)="sendMessage()">
+        <ion-icon name="send" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

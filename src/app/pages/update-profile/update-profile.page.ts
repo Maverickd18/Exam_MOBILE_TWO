@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, doc, getDoc, setDoc, updateDoc } from '@angular/fire/firestore';
-import { Storage, ref, uploadBytes, getDownloadURL } from '@angular/fire/storage';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Router } from '@angular/router';
 import { CountriesService } from 'src/app/services/countries';
 import { AlertController, LoadingController } from '@ionic/angular';
 import { AuthService } from 'src/app/services/auth';
+import { SupabaseService } from 'src/app/services/supabase';
 
 @Component({
   selector: 'app-update-profile',
@@ -19,6 +18,7 @@ export class UpdateProfilePage implements OnInit {
   selectedImage: string | null = null;
   originalImage: string | null = null;
   imageFile: File | null = null;
+  imageChanged: boolean = false;
   
   // Campos del formulario
   name: string = '';
@@ -50,13 +50,12 @@ export class UpdateProfilePage implements OnInit {
     private auth: Auth,
     private authService: AuthService,
     private firestore: Firestore,
-    private storage: Storage,
     private router: Router,
     private countriesService: CountriesService,
     private alertCtrl: AlertController,
-    private loadingCtrl: LoadingController
+    private loadingCtrl: LoadingController,
+    private supabaseService: SupabaseService
   ) {
-    // Configurar fechas (18-80 años)
     const today = new Date();
     const maxYear = today.getFullYear() - 18;
     const minYear = today.getFullYear() - 80;
@@ -150,23 +149,8 @@ export class UpdateProfilePage implements OnInit {
     });
   }
 
-  // ✅ Nuevo método: verificar permisos de cámara
-  async checkCameraPermissions() {
-    try {
-      console.log('🔐 Checking camera permissions...');
-      const perm = await Camera.requestPermissions();
-      console.log('✅ Camera permissions result:', perm);
-    } catch (err) {
-      console.error('❌ Error checking camera permissions:', err);
-    }
-  }
-
-  // ✅ Actualizado: verificar permisos antes de abrir selector
   async pickImage() {
     try {
-      console.log('📸 Checking permissions before opening image picker...');
-      await this.checkCameraPermissions();
-
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
@@ -174,7 +158,15 @@ export class UpdateProfilePage implements OnInit {
       input.onchange = async (e: any) => {
         const file = e.target.files[0];
         if (file) {
+          // Validar tamaño
+          if (file.size > 5 * 1024 * 1024) {
+            this.showAlert('Error', 'Image size must be less than 5MB');
+            return;
+          }
+
           this.imageFile = file;
+          this.imageChanged = true;
+
           const reader = new FileReader();
           reader.onload = (event: any) => {
             this.selectedImage = event.target.result;
@@ -232,14 +224,38 @@ export class UpdateProfilePage implements OnInit {
     try {
       let photoURL = this.selectedImage;
 
-      if (this.selectedImage && this.selectedImage !== this.originalImage) {
-        if (this.selectedImage.startsWith('data:')) {
-          photoURL = await this.uploadImage(this.selectedImage);
-        } else if (this.imageFile) {
-          photoURL = await this.uploadImageFile(this.imageFile);
+      // Si la imagen cambió, subirla a Supabase
+      if (this.imageChanged && this.selectedImage) {
+        console.log('📸 Uploading new image to Supabase...');
+        
+        // Eliminar imagen anterior si existe
+        if (this.originalImage && this.originalImage.includes('supabase')) {
+          try {
+            await this.supabaseService.deleteImage(this.originalImage);
+          } catch (err) {
+            console.log('⚠️ Could not delete old image:', err);
+          }
         }
+
+        // Subir nueva imagen
+        if (this.imageFile) {
+          photoURL = await this.supabaseService.uploadImageFromFile(
+            this.imageFile,
+            this.userId,
+            0
+          );
+        } else if (this.selectedImage.startsWith('data:')) {
+          photoURL = await this.supabaseService.uploadImageFromBase64(
+            this.selectedImage,
+            this.userId,
+            0
+          );
+        }
+
+        console.log('✅ New image uploaded:', photoURL);
       }
 
+      // Actualizar datos en Firestore
       const userRef = doc(this.firestore, 'users', this.userId);
       const updateData: any = {
         name: this.name.trim(),
@@ -255,39 +271,16 @@ export class UpdateProfilePage implements OnInit {
       };
 
       await updateDoc(userRef, updateData);
+      
       await loading.dismiss();
       await this.showAlert('Success!', 'Your profile has been updated successfully.');
       this.router.navigateByUrl('/swipe');
+      
     } catch (error: any) {
       await loading.dismiss();
       console.error('❌ ERROR updating profile:', error);
       this.showAlert('Error', 'Could not update profile: ' + error.message);
     }
-  }
-
-  async uploadImage(base64Image: string): Promise<string> {
-    const blob = this.dataURLtoBlob(base64Image);
-    const filename = `profiles/${this.userId}_${Date.now()}.jpg`;
-    const storageRef = ref(this.storage, filename);
-    await uploadBytes(storageRef, blob);
-    return await getDownloadURL(storageRef);
-  }
-
-  async uploadImageFile(file: File): Promise<string> {
-    const filename = `profiles/${this.userId}_${Date.now()}.jpg`;
-    const storageRef = ref(this.storage, filename);
-    await uploadBytes(storageRef, file);
-    return await getDownloadURL(storageRef);
-  }
-
-  dataURLtoBlob(dataURL: string): Blob {
-    const arr = dataURL.split(',');
-    const mime = arr[0].match(/:(.*?);/)![1];
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) u8arr[n] = bstr.charCodeAt(n);
-    return new Blob([u8arr], { type: mime });
   }
 
   cancelEdit() {
@@ -320,25 +313,25 @@ export class UpdateProfilePage implements OnInit {
     });
     await alert.present();
   }
+
   formatDate(date: string): string {
-  const d = new Date(date);
-  const day = d.getDate().toString().padStart(2, '0');
-  const month = (d.getMonth() + 1).toString().padStart(2, '0');
-  const year = d.getFullYear();
-  return `${day}/${month}/${year}`;
-}
-
-// Calcula la edad según la fecha de nacimiento
-calculateAge(date: string): number {
-  const birthDate = new Date(date);
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
+    const d = new Date(date);
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
   }
 
-  return age;
-}
+  calculateAge(date: string): number {
+    const birthDate = new Date(date);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+
+    return age;
+  }
 }
