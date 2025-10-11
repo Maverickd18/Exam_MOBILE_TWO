@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { Firestore, doc, getDoc, setDoc, updateDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, updateDoc } from '@angular/fire/firestore';
 import { Router } from '@angular/router';
 import { CountriesService } from 'src/app/services/countries';
-import { AlertController, LoadingController } from '@ionic/angular';
+import { AlertController, LoadingController, ActionSheetController } from '@ionic/angular';
 import { AuthService } from 'src/app/services/auth';
 import { SupabaseService } from 'src/app/services/supabase';
 
@@ -15,10 +15,8 @@ import { SupabaseService } from 'src/app/services/supabase';
 })
 export class UpdateProfilePage implements OnInit {
   userId: string = '';
-  selectedImage: string | null = null;
-  originalImage: string | null = null;
-  imageFile: File | null = null;
-  imageChanged: boolean = false;
+  photos: string[] = []; // URLs de las fotos
+  originalPhotos: string[] = []; // Para comparar cambios
   
   // Campos del formulario
   name: string = '';
@@ -40,9 +38,8 @@ export class UpdateProfilePage implements OnInit {
   
   // Estados
   loading: boolean = true;
-  errorMsg: string = '';
+  saving: boolean = false;
   
-  // Fechas para el datetime
   maxDate: string = '';
   minDate: string = '';
 
@@ -54,6 +51,7 @@ export class UpdateProfilePage implements OnInit {
     private countriesService: CountriesService,
     private alertCtrl: AlertController,
     private loadingCtrl: LoadingController,
+    private actionSheetCtrl: ActionSheetController,
     private supabaseService: SupabaseService
   ) {
     const today = new Date();
@@ -80,7 +78,6 @@ export class UpdateProfilePage implements OnInit {
   async loadUserData() {
     try {
       this.loading = true;
-      console.log('🔍 Loading user data for:', this.userId);
       
       const userRef = doc(this.firestore, 'users', this.userId);
       const snap = await getDoc(userRef);
@@ -100,35 +97,22 @@ export class UpdateProfilePage implements OnInit {
           } else {
             this.birthdate = new Date(data.birthdate).toISOString();
           }
-        } else {
-          this.birthdate = '';
         }
         
         this.passions = Array.isArray(data.passions) ? data.passions : [];
-        this.selectedImage = data.photoURL || (data.photos && data.photos.length > 0 ? data.photos[0] : null);
-        this.originalImage = this.selectedImage;
-      } else {
-        await setDoc(userRef, {
-          uid: this.userId,
-          email: this.email,
-          name: '',
-          lastName: '',
-          country: '',
-          gender: '',
-          showgender: false,
-          birthdate: '',
-          passions: [],
-          photoURL: '',
-          photos: [],
-          liked: [],
-          disliked: [],
-          matches: [],
-          createdAt: new Date().toISOString()
-        });
+        
+        // Cargar fotos
+        if (Array.isArray(data.photos) && data.photos.length > 0) {
+          this.photos = [...data.photos];
+        } else if (data.photoURL) {
+          this.photos = [data.photoURL];
+        }
+        
+        this.originalPhotos = [...this.photos];
       }
     } catch (error: any) {
-      console.error('❌ ERROR loading user data:', error);
-      this.showAlert('Error', 'Could not load profile data: ' + error.message);
+      console.error('❌ Error loading user data:', error);
+      this.showAlert('Error', 'Could not load profile data');
     } finally {
       this.loading = false;
     }
@@ -149,37 +133,188 @@ export class UpdateProfilePage implements OnInit {
     });
   }
 
-  async pickImage() {
+  
+  async addPhoto() {
+    if (this.photos.length >= 6) {
+      this.showAlert('Limit Reached', 'You can only upload up to 6 photos');
+      return;
+    }
+
+    try {
+      
+      const actionSheet = await this.actionSheetCtrl.create({
+        header: 'Add Photo',
+        buttons: [
+          {
+            text: 'Take Photo',
+            icon: 'camera',
+            handler: () => {
+              this.openCamera();
+            }
+          },
+          {
+            text: 'Choose from Gallery',
+            icon: 'images',
+            handler: () => {
+              this.openGallery();
+            }
+          },
+          {
+            text: 'Cancel',
+            icon: 'close',
+            role: 'cancel'
+          }
+        ]
+      });
+
+      await actionSheet.present();
+    } catch (error) {
+      console.error('❌ Error showing action sheet:', error);
+      // Si falla el action sheet, abrir galería directamente
+      this.openGallery();
+    }
+  }
+
+  
+  private async openCamera() {
     try {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
-
+      input.capture = 'environment'; 
+      
       input.onchange = async (e: any) => {
         const file = e.target.files[0];
         if (file) {
-          // Validar tamaño
-          if (file.size > 5 * 1024 * 1024) {
-            this.showAlert('Error', 'Image size must be less than 5MB');
-            return;
-          }
-
-          this.imageFile = file;
-          this.imageChanged = true;
-
-          const reader = new FileReader();
-          reader.onload = (event: any) => {
-            this.selectedImage = event.target.result;
-          };
-          reader.readAsDataURL(file);
+          await this.handleImageFile(file);
         }
       };
 
       input.click();
     } catch (error) {
-      console.error('❌ Error picking image:', error);
-      this.showAlert('Error', 'Could not select image');
+      console.error('❌ Error opening camera:', error);
+      this.showAlert('Error', 'Could not open camera');
     }
+  }
+  private async openGallery() {
+    try {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      
+      input.onchange = async (e: any) => {
+        const file = e.target.files[0];
+        if (file) {
+          await this.handleImageFile(file);
+        }
+      };
+
+      input.click();
+    } catch (error) {
+      console.error('❌ Error opening gallery:', error);
+      this.showAlert('Error', 'Could not open gallery');
+    }
+  }
+  private async handleImageFile(file: File) {
+    // Validar tamaño
+    if (file.size > 5 * 1024 * 1024) {
+      this.showAlert('Error', 'Image size must be less than 5MB');
+      return;
+    }
+
+    // Validar tipo
+    if (!file.type.startsWith('image/')) {
+      this.showAlert('Error', 'Please select a valid image');
+      return;
+    }
+
+    const loading = await this.loadingCtrl.create({
+      message: 'Uploading photo...',
+      spinner: 'crescent'
+    });
+    await loading.present();
+
+    try {
+      
+      const photoUrl = await this.supabaseService.uploadImageFromFile(
+        file,
+        this.userId,
+        this.photos.length
+      );
+
+      this.photos.push(photoUrl);
+      await loading.dismiss();
+      
+    } catch (error: any) {
+      await loading.dismiss();
+      console.error('❌ Error uploading photo:', error);
+      this.showAlert('Error', 'Could not upload photo: ' + error.message);
+    }
+  }
+
+
+  async deletePhoto(index: number) {
+    const alert = await this.alertCtrl.create({
+      header: 'Delete Photo',
+      message: index === 0 
+        ? 'This is your main photo. Are you sure you want to delete it?' 
+        : 'Are you sure you want to delete this photo?',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: async () => {
+            const loading = await this.loadingCtrl.create({
+              message: 'Deleting photo...',
+              spinner: 'crescent'
+            });
+            await loading.present();
+
+            try {
+              const photoUrl = this.photos[index];
+              
+              
+              if (photoUrl.includes('supabase')) {
+                await this.supabaseService.deleteImage(photoUrl);
+              }
+
+              
+              this.photos.splice(index, 1);
+              
+              await loading.dismiss();
+            } catch (error) {
+              await loading.dismiss();
+              console.error('❌ Error deleting photo:', error);
+              this.showAlert('Error', 'Could not delete photo');
+            }
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  
+  async setMainPhoto(index: number) {
+    if (index === 0) return;
+
+    const alert = await this.alertCtrl.create({
+      header: 'Set Main Photo',
+      message: 'Do you want to set this as your main profile photo?',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Set as Main',
+          handler: () => {
+            const photo = this.photos[index];
+            this.photos.splice(index, 1);
+            this.photos.unshift(photo);
+          }
+        }
+      ]
+    });
+    await alert.present();
   }
 
   selectGender(value: string) {
@@ -200,6 +335,7 @@ export class UpdateProfilePage implements OnInit {
 
   isFormValid(): boolean {
     return (
+      this.photos.length > 0 &&
       !!this.name.trim() &&
       !!this.lastName.trim() &&
       !!this.country &&
@@ -211,51 +347,13 @@ export class UpdateProfilePage implements OnInit {
 
   async updateProfile() {
     if (!this.isFormValid()) {
-      this.showAlert('Incomplete Form', 'Please fill all required fields and select at least 3 passions.');
+      this.showAlert('Incomplete Form', 'Please fill all required fields');
       return;
     }
 
-    const loading = await this.loadingCtrl.create({
-      message: 'Updating profile...',
-      spinner: 'crescent'
-    });
-    await loading.present();
+    this.saving = true;
 
     try {
-      let photoURL = this.selectedImage;
-
-      // Si la imagen cambió, subirla a Supabase
-      if (this.imageChanged && this.selectedImage) {
-        console.log('📸 Uploading new image to Supabase...');
-        
-        // Eliminar imagen anterior si existe
-        if (this.originalImage && this.originalImage.includes('supabase')) {
-          try {
-            await this.supabaseService.deleteImage(this.originalImage);
-          } catch (err) {
-            console.log('⚠️ Could not delete old image:', err);
-          }
-        }
-
-        // Subir nueva imagen
-        if (this.imageFile) {
-          photoURL = await this.supabaseService.uploadImageFromFile(
-            this.imageFile,
-            this.userId,
-            0
-          );
-        } else if (this.selectedImage.startsWith('data:')) {
-          photoURL = await this.supabaseService.uploadImageFromBase64(
-            this.selectedImage,
-            this.userId,
-            0
-          );
-        }
-
-        console.log('✅ New image uploaded:', photoURL);
-      }
-
-      // Actualizar datos en Firestore
       const userRef = doc(this.firestore, 'users', this.userId);
       const updateData: any = {
         name: this.name.trim(),
@@ -265,21 +363,21 @@ export class UpdateProfilePage implements OnInit {
         showgender: this.showgender,
         birthdate: this.birthdate,
         passions: this.passions,
-        photoURL: photoURL || '',
-        photos: photoURL ? [photoURL] : [],
+        photos: this.photos,
+        photoURL: this.photos[0] || '', 
         updatedAt: new Date().toISOString()
       };
 
       await updateDoc(userRef, updateData);
       
-      await loading.dismiss();
       await this.showAlert('Success!', 'Your profile has been updated successfully.');
       this.router.navigateByUrl('/swipe');
       
     } catch (error: any) {
-      await loading.dismiss();
-      console.error('❌ ERROR updating profile:', error);
+      console.error('❌ Error updating profile:', error);
       this.showAlert('Error', 'Could not update profile: ' + error.message);
+    } finally {
+      this.saving = false;
     }
   }
 

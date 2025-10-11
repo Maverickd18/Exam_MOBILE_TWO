@@ -26,7 +26,7 @@ export class RegisterPage {
   gender = '';
   birthdate = '';
   passions: string[] = [];
-  photos: string[] = []; // Base64 strings
+  photos: string[] = []; 
   showgender: boolean = false;
 
   errorMsg = '';
@@ -104,7 +104,7 @@ export class RegisterPage {
         return;
       }
 
-      // Validar tipo
+      
       if (!file.type.startsWith('image/')) {
         this.showAlert('Error', 'Please select a valid image');
         return;
@@ -137,11 +137,11 @@ export class RegisterPage {
     await loading.present();
 
     try {
-      // 1. Crear usuario en Firebase Auth
+      // Crear usuario en Firebase Auth
       const user = await this.authService.registeR(this.email, this.password);
       const userId = user.user.uid;
 
-      // 2. Subir imágenes a Supabase
+      // Subir imágenes a Supabase
       console.log('📸 Uploading images to Supabase...');
       const uploadedPhotoUrls: string[] = [];
       

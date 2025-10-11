@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
 import { Firestore, collection, query, where, getDocs, doc, getDoc } from '@angular/fire/firestore';
+import { ChatService } from 'src/app/services/chat';
+import { Subscription } from 'rxjs';
 
 interface Match {
   uid: string;
@@ -10,6 +12,7 @@ interface Match {
   photoURL?: string;
   lastMessage?: string;
   lastMessageTime?: string;
+  unreadCount?: number;
 }
 
 @Component({
@@ -18,14 +21,18 @@ interface Match {
   styleUrls: ['./matches.page.scss'],
   standalone: false
 })
-export class MatchesPage implements OnInit {
+export class MatchesPage implements OnInit, OnDestroy {
   matches: Match[] = [];
   currentUserId: string = '';
+  totalUnreadMessages: number = 0;
+  
+  private unreadSubscription?: Subscription;
 
   constructor(
     private auth: Auth,
     private firestore: Firestore,
-    private router: Router
+    private router: Router,
+    private chatService: ChatService
   ) {}
 
   async ngOnInit() {
@@ -36,7 +43,22 @@ export class MatchesPage implements OnInit {
     }
 
     this.currentUserId = user.uid;
+    
+    // Suscribirse al contador de mensajes no leídos
+    this.unreadSubscription = this.chatService.unreadMessages$.subscribe(
+      count => this.totalUnreadMessages = count
+    );
+    
+    // Iniciar suscripción a mensajes no leídos
+    this.chatService.subscribeToUnreadCount(this.currentUserId);
+    
     await this.loadMatches();
+  }
+
+  ngOnDestroy() {
+    if (this.unreadSubscription) {
+      this.unreadSubscription.unsubscribe();
+    }
   }
 
   async loadMatches() {
@@ -63,18 +85,23 @@ export class MatchesPage implements OnInit {
         if (matchUserSnap.exists()) {
           const matchData = matchUserSnap.data();
           
-          // Obtener el último mensaje del chat
+          // Obtener información del chat
           const chatId = [this.currentUserId, matchId].sort().join('_');
           const chatRef = doc(this.firestore, 'matches', chatId);
           const chatSnap = await getDoc(chatRef);
 
           let lastMessage = '';
           let lastMessageTime = '';
+          let unreadCount = 0;
 
           if (chatSnap.exists()) {
             const chatData = chatSnap.data();
             lastMessage = chatData['lastMessage'] || '';
             lastMessageTime = chatData['lastMessageTime'] || '';
+            
+            // Obtener contador de no leídos para este usuario
+            const unreadCounts = chatData['unreadCount'] || {};
+            unreadCount = unreadCounts[this.currentUserId] || 0;
           }
 
           return {
@@ -83,7 +110,8 @@ export class MatchesPage implements OnInit {
             lastName: matchData['lastName'] || '',
             photoURL: matchData['photoURL'] || matchData['photos']?.[0] || '',
             lastMessage,
-            lastMessageTime
+            lastMessageTime,
+            unreadCount
           } as Match;
         }
         return null;
@@ -128,5 +156,10 @@ export class MatchesPage implements OnInit {
 
   goToSwipe() {
     this.router.navigate(['/swipe']);
+  }
+
+  // Refrescar la lista cuando se vuelve a la página
+  ionViewWillEnter() {
+    this.loadMatches();
   }
 }

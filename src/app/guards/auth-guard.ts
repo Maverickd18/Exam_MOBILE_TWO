@@ -14,10 +14,8 @@ export class AuthGuard implements CanActivate {
     return new Promise((resolve) => {
       onAuthStateChanged(this.auth, (user) => {
         if (user) {
-          // ✅ Usuario autenticado, puede acceder
           resolve(true);
         } else {
-          // ❌ No autenticado, redirigir a login
           this.router.navigateByUrl('/login');
           resolve(false);
         }

@@ -1,29 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
-import { 
-  Firestore, 
-  collection, 
-  query, 
-  where, 
-  orderBy, 
-  onSnapshot, 
-  addDoc, 
-  doc, 
-  getDoc,
-  updateDoc,
-  serverTimestamp
-} from '@angular/fire/firestore';
+import { Firestore, doc, getDoc } from '@angular/fire/firestore';
 import { IonContent } from '@ionic/angular';
-
-interface Message {
-  id?: string;
-  senderId: string;
-  receiverId: string;
-  text: string;
-  timestamp: any;
-  read: boolean;
-}
+import { ChatService, Message } from 'src/app/services/chat';
 
 interface UserData {
   uid: string;
@@ -38,23 +18,25 @@ interface UserData {
   styleUrls: ['./chat.page.scss'],
   standalone: false
 })
-export class ChatPage implements OnInit {
+export class ChatPage implements OnInit, OnDestroy {
   @ViewChild(IonContent, { static: false }) content!: IonContent;
 
   currentUserId: string = '';
   otherUserId: string = '';
   otherUser: UserData | null = null;
+  chatId: string = '';
   
   messages: Message[] = [];
   newMessage: string = '';
   
-  private unsubscribe: any;
+  private messageUnsubscribe: any;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private auth: Auth,
-    private firestore: Firestore
+    private firestore: Firestore,
+    private chatService: ChatService
   ) {}
 
   async ngOnInit() {
@@ -73,12 +55,12 @@ export class ChatPage implements OnInit {
     }
 
     await this.loadOtherUserData();
-    this.subscribeToMessages();
+    await this.initializeChat();
   }
 
   ngOnDestroy() {
-    if (this.unsubscribe) {
-      this.unsubscribe();
+    if (this.messageUnsubscribe) {
+      this.messageUnsubscribe();
     }
   }
 
@@ -101,56 +83,42 @@ export class ChatPage implements OnInit {
     }
   }
 
-  subscribeToMessages() {
-    const chatId = [this.currentUserId, this.otherUserId].sort().join('_');
-    const messagesRef = collection(this.firestore, 'matches', chatId, 'messages');
-    const q = query(messagesRef, orderBy('timestamp', 'asc'));
+  async initializeChat() {
+    try {
+      // Obtener o crear el chat
+      this.chatId = await this.chatService.getOrCreateChat(
+        this.currentUserId,
+        this.otherUserId
+      );
 
-    this.unsubscribe = onSnapshot(q, (snapshot) => {
-      this.messages = [];
-      snapshot.forEach((doc) => {
-        const data = doc.data();
-        this.messages.push({
-          id: doc.id,
-          senderId: data['senderId'],
-          receiverId: data['receiverId'],
-          text: data['text'],
-          timestamp: data['timestamp'],
-          read: data['read'] || false
-        });
-      });
+      
+      this.messageUnsubscribe = this.chatService.subscribeToMessages(
+        this.chatId,
+        (messages) => {
+          this.messages = messages;
+          
+          
+          setTimeout(() => this.scrollToBottom(), 100);
 
-      // Scroll al final después de cargar mensajes
-      setTimeout(() => this.scrollToBottom(), 100);
-
-      // Marcar mensajes como leídos
-      this.markMessagesAsRead();
-    });
+          
+          this.markMessagesAsRead();
+        }
+      );
+    } catch (error) {
+      console.error('Error initializing chat:', error);
+    }
   }
 
   async sendMessage() {
     if (!this.newMessage.trim()) return;
 
     try {
-      const chatId = [this.currentUserId, this.otherUserId].sort().join('_');
-      const messagesRef = collection(this.firestore, 'matches', chatId, 'messages');
-
-      // Agregar mensaje
-      await addDoc(messagesRef, {
-        senderId: this.currentUserId,
-        receiverId: this.otherUserId,
-        text: this.newMessage.trim(),
-        timestamp: serverTimestamp(),
-        read: false
-      });
-
-      // Actualizar último mensaje en el match
-      const matchRef = doc(this.firestore, 'matches', chatId);
-      await updateDoc(matchRef, {
-        lastMessage: this.newMessage.trim(),
-        lastMessageTime: new Date().toISOString(),
-        lastMessageSender: this.currentUserId
-      });
+      await this.chatService.sendMessage(
+        this.chatId,
+        this.currentUserId,
+        this.otherUserId,
+        this.newMessage
+      );
 
       this.newMessage = '';
       this.scrollToBottom();
@@ -160,21 +128,11 @@ export class ChatPage implements OnInit {
   }
 
   async markMessagesAsRead() {
-    try {
-      const chatId = [this.currentUserId, this.otherUserId].sort().join('_');
-      const unreadMessages = this.messages.filter(
-        m => m.receiverId === this.currentUserId && !m.read
-      );
-
-      for (const msg of unreadMessages) {
-        if (msg.id) {
-          const msgRef = doc(this.firestore, 'matches', chatId, 'messages', msg.id);
-          await updateDoc(msgRef, { read: true });
-        }
-      }
-    } catch (error) {
-      console.error('Error marking messages as read:', error);
-    }
+    await this.chatService.markMessagesAsRead(
+      this.chatId,
+      this.currentUserId,
+      this.messages
+    );
   }
 
   scrollToBottom() {

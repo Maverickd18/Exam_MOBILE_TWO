@@ -8,289 +8,239 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: white;
-  gap: 20px;
+  color: #fff;
+  gap: 16px;
 
   p {
-    font-size: 16px;
+    font-size: 15px;
     opacity: 0.9;
   }
 }
 
 .profile-container {
-  padding: 20px;
-  padding-bottom: 40px;
+  padding: 16px 20px 40px;
 }
 
-// Sección de foto
-.photo-section {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 25px;
-  padding-top: 10px;
-}
-
-.photo-wrapper {
-  position: relative;
-  width: 140px;
-  height: 140px;
-  cursor: pointer;
-  transition: transform 0.3s ease;
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
-.profile-photo {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 5px solid white;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  background: white;
-}
-
-.photo-overlay {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  background: linear-gradient(135deg, #fd297b, #ff655b);
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  border: 3px solid white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-
-  ion-icon {
-    font-size: 22px;
-    color: white;
-  }
-
-  span {
-    display: none;
-  }
-}
-
-// Card del perfil
-.profile-card {
-  background: rgba(255, 255, 255, 0.98);
-  border-radius: 20px;
-  padding: 25px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-}
-
-// Secciones
-.section {
-  margin-bottom: 30px;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
+/* ===== Sección de Fotos ===== */
+.photos-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .section-title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 18px;
+  gap: 8px;
+  font-size: 17px;
   font-weight: 700;
   color: #333;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
 
   ion-icon {
-    font-size: 22px;
+    font-size: 20px;
     color: #fd297b;
   }
 }
 
-.section-description {
-  font-size: 14px;
-  color: #666;
-  margin: -10px 0 15px 0;
-}
-
-// Inputs personalizados
-.input-item {
-  --background: rgba(102, 126, 234, 0.1);
-  --border-radius: 12px;
-  --padding-start: 16px;
-  --padding-end: 16px;
-  border: 2px solid rgba(102, 126, 234, 0.2);
-  border-radius: 12px;
-  margin-bottom: 15px;
-  min-height: 60px;
-
-  ion-label {
-    color: #333;
-    font-weight: 600;
-    margin-bottom: 5px;
-  }
-
-  ion-input {
-    color: #333;
-    font-weight: 500;
-    --padding-top: 10px;
-    --padding-bottom: 10px;
-  }
-}
-
-// Select personalizado
-.custom-select {
-  --background: rgba(102, 126, 234, 0.1);
-  --border-radius: 12px;
-  --padding-start: 16px;
-  border: 2px solid rgba(102, 126, 234, 0.2);
-  border-radius: 12px;
-  margin-bottom: 15px;
-  min-height: 60px;
-
-  ion-label {
-    color: #333;
-    font-weight: 600;
-  }
-
-  ion-select {
-    color: #666;
-    font-weight: 500;
-  }
-}
-
-// Botones de género
-.gender-buttons {
+.photos-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.photo-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(102, 126, 234, 0.08);
+  border: 1.5px solid rgba(102, 126, 234, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.add-photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: rgba(253, 41, 123, 0.05);
+    border: 1.5px dashed rgba(253, 41, 123, 0.3);
+
+    ion-icon {
+      font-size: 32px;
+      color: #fd297b;
+      margin-bottom: 4px;
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fd297b;
+    }
+  }
+}
+
+.photo-actions {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 
   ion-button {
-    height: 50px;
-    font-weight: 600;
-    text-transform: none;
-    --border-width: 2px;
+    --padding-start: 6px;
+    --padding-end: 6px;
+    height: 28px;
+    width: 28px;
+
+    ion-icon {
+      font-size: 16px;
+    }
   }
 }
 
-.show-gender {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px;
-  background: rgba(102, 126, 234, 0.05);
-  border-radius: 12px;
-
-  ion-checkbox {
-    --size: 24px;
-    --border-radius: 6px;
-  }
-
-  label {
-    cursor: pointer;
-    user-select: none;
-    font-size: 15px;
-    color: #333;
-    font-weight: 500;
-  }
+.photo-item:hover .photo-actions {
+  opacity: 1;
 }
 
-// Fecha
+.main-badge {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  background: linear-gradient(135deg, #fd297b, #ff655b);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ===== Perfil ===== */
+.profile-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.section {
+  margin-bottom: 25px;
+}
+
+/* ===== Inputs y Select ===== */
+.input-item,
+.custom-select,
 .date-item {
-  --background: rgba(102, 126, 234, 0.1);
-  --border-radius: 12px;
-  --padding-start: 16px;
-  --padding-end: 16px;
-  border: 2px solid rgba(102, 126, 234, 0.2);
-  border-radius: 12px;
-  min-height: 60px;
-  cursor: pointer;
-
-  ion-label {
-    color: #333;
-    font-weight: 600;
-  }
-
-  ion-text {
-    color: #666;
-    font-weight: 500;
-    font-size: 15px;
-  }
+  --background: rgba(102, 126, 234, 0.08);
+  --border-radius: 10px;
+  border: 1.5px solid rgba(102, 126, 234, 0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  min-height: 52px;
 }
 
-.age-display {
-  text-align: center;
-  margin-top: 12px;
-  padding: 10px;
-  background: rgba(253, 41, 123, 0.1);
-  border-radius: 8px;
-  color: #fd297b;
+ion-label {
+  color: #333;
   font-weight: 600;
+}
+
+ion-input,
+ion-select,
+ion-text {
+  color: #555;
+  font-weight: 500;
   font-size: 15px;
 }
 
-// Grid de pasiones
+/* ===== Botones de Género ===== */
+.gender-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+
+  ion-button {
+    height: 46px;
+    font-weight: 600;
+    text-transform: none;
+  }
+}
+
+/* ===== Edad ===== */
+.age-display {
+  text-align: center;
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(253, 41, 123, 0.08);
+  border-radius: 6px;
+  color: #fd297b;
+  font-weight: 600;
+}
+
+/* ===== Pasiones ===== */
 .passions-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 
   ion-chip {
     font-weight: 600;
     font-size: 14px;
-    height: 36px;
+    height: 34px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    border: 2px solid transparent;
+    transition: 0.3s;
+    border: 1.5px solid transparent;
 
     &.active {
-      transform: scale(1.05);
       border-color: #fd297b;
-    }
-
-    &:active {
-      transform: scale(0.95);
+      transform: scale(1.05);
     }
   }
 }
 
-// Botones de acción
+/* ===== Botones de acción ===== */
 .action-section {
-  margin-top: 30px;
-  padding-top: 20px;
-  border-top: 2px solid rgba(0, 0, 0, 0.05);
+  margin-top: 24px;
+  border-top: 1.5px solid rgba(0, 0, 0, 0.05);
+  padding-top: 16px;
 
   ion-button {
-    margin-bottom: 12px;
+    height: 48px;
     font-weight: 600;
     text-transform: none;
-    height: 50px;
-    
-    &:last-child {
-      margin-bottom: 0;
-    }
+    margin-bottom: 10px;
   }
 }
 
-// Responsive
+/* ===== Responsive ===== */
 @media (max-width: 375px) {
   .profile-container {
-    padding: 15px;
+    padding: 12px;
   }
 
-  .photo-wrapper {
-    width: 120px;
-    height: 120px;
-  }
-
-  .profile-card {
-    padding: 20px;
+  .photos-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .section-title {
-    font-size: 16px;
+    font-size: 15px;
   }
 }

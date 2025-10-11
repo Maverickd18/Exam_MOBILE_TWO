@@ -19,7 +19,6 @@ export class AuthService {
     return await signOut(this.auth);
   }
 
-  //  Nuevo método
   getCurrentUser(): User | null {
     return this.auth.currentUser;
   }

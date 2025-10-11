@@ -3,7 +3,12 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/swipe"></ion-back-button>
     </ion-buttons>
-    <ion-title>Matches</ion-title>
+    <ion-title>
+      Matches
+      <ion-badge *ngIf="totalUnreadMessages > 0" color="light" class="unread-badge">
+        {{ totalUnreadMessages }}
+      </ion-badge>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -24,16 +29,30 @@
       <ion-item *ngFor="let match of matches" 
                 button 
                 (click)="openChat(match)"
-                detail>
+                detail
+                [class.has-unread]="match.unreadCount && match.unreadCount > 0">
         <ion-avatar slot="start">
           <img [src]="match.photoURL || 'assets/icon/tinder.jpg'" 
                [alt]="match.name">
         </ion-avatar>
         
         <ion-label>
-          <h2>{{ match.name }} {{ match.lastName }}</h2>
-          <p *ngIf="match.lastMessage">{{ match.lastMessage }}</p>
-          <p *ngIf="!match.lastMessage" class="no-message">Say hi! 👋</p>
+          <h2>
+            {{ match.name }} {{ match.lastName }}
+            <ion-badge 
+              *ngIf="match.unreadCount && match.unreadCount > 0" 
+              color="danger" 
+              class="message-badge">
+              {{ match.unreadCount }}
+            </ion-badge>
+          </h2>
+          <p *ngIf="match.lastMessage" 
+             [class.unread-message]="match.unreadCount && match.unreadCount > 0">
+            {{ match.lastMessage }}
+          </p>
+          <p *ngIf="!match.lastMessage" class="no-message">
+            Say hi! 👋
+          </p>
         </ion-label>
 
         <ion-note slot="end" *ngIf="match.lastMessageTime">
